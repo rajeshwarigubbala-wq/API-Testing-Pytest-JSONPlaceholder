@@ -1,0 +1,30 @@
+# Runs the Postman collection with Newman on every push, or by hand from the Actions tab.
+# JSONPlaceholder is a free shared service: do not add a schedule.
+name: API tests
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the collection
+        run: >
+          npx --yes newman run postman/jsonplaceholder-practice.postman_collection.json
+          -e postman/practice.postman_environment.json
+          --delay-request 300
+          --reporters cli,junit
+          --reporter-junit-export results/newman.xml
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-results
+          path: results/
